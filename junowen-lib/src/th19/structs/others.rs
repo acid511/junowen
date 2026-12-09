@@ -21,6 +21,12 @@ impl RoundFrame {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default)]
+pub struct C3C4Counts {
+    pub c3: u32,
+    pub c4: u32,
+}
+
 #[derive(CopyGetters)]
 #[repr(C)]
 pub struct VSMode {
@@ -45,6 +51,13 @@ impl VSMode {
             .unwrap_or_default()
             .to_str()
             .unwrap()
+    }
+
+    pub fn set_player_name(&mut self, name: &str) {
+        let bytes = name.as_bytes();
+        let len = bytes.len().min(self.player_name.len() - 1);
+        self.player_name = [0; 0x22];
+        self.player_name[..len].copy_from_slice(&bytes[..len]);
     }
 
     pub fn room_name(&self) -> &str {

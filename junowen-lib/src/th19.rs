@@ -20,7 +20,7 @@ use crate::{
 use self::structs::{
     app::App,
     input_devices::{Input, InputDevices},
-    others::{RenderingText, RoundFrame, VSMode, WindowInner},
+    others::{C3C4Counts, RenderingText, RoundFrame, VSMode, WindowInner},
     selection::Selection,
     settings::GameSettings,
 };
@@ -191,7 +191,7 @@ impl Th19 {
     pointer!(0x_1d1a24, app, app_mut, App);
     ptr_opt!(0x_1d1a54, round_frame, RoundFrame);
     pointer!(0x_1d1a60 + 0x2c, selection, selection_mut, Selection);
-    pointer!(0x_1d1c00, vs_mode, VSMode);
+    pointer!(0x_1d1c00, vs_mode, vs_mode_mut, VSMode);
 
     value_ref!(0x223e40, p1_input, Input);
     value_ref!(0x224100, p2_input, Input);
@@ -207,6 +207,29 @@ impl Th19 {
 
     pub fn direct_3d_device(&self) -> Result<&'static IDirect3DDevice9> {
         todo!();
+    }
+
+    /// C3・C4 の発動回数
+    ///
+    /// `Globals` の各プレイヤー側に保存されている、時間切れ判定にも使われる回数。
+    pub fn c3c4_counts(&self, side: usize) -> C3C4Counts {
+        const GLOBALS: usize = 0x22b0c0;
+        const SIDE_SIZE: usize = 0xc8;
+        const C3_COUNT: usize = 0x4c;
+        const C4_COUNT: usize = 0x50;
+
+        debug_assert!(side < 2);
+        let base = GLOBALS + SIDE_SIZE * side;
+        C3C4Counts {
+            c3: self
+                .memory_accessor
+                .read_u32(base + C3_COUNT)
+                .unwrap_or_default(),
+            c4: self
+                .memory_accessor
+                .read_u32(base + C4_COUNT)
+                .unwrap_or_default(),
+        }
     }
 
     pub fn no_wait(&mut self) -> bool {

@@ -16,6 +16,8 @@ use crate::{
     signaling::waiting_for_match::WaitingForSpectator,
 };
 
+use super::LOCAL_PLAYER_NAME;
+
 fn current_round_initial(th19: &Th19) -> RoundInitial {
     RoundInitial {
         seed1: th19.rand_seed1().unwrap(),
@@ -25,8 +27,8 @@ fn current_round_initial(th19: &Th19) -> RoundInitial {
     }
 }
 
-fn create_spectator_initial(battle_session: &BattleSession, th19: &Th19) -> SpectatorInitial {
-    let local_player_name = th19.vs_mode().player_name().to_string();
+fn create_spectator_initial(battle_session: &BattleSession, _th19: &Th19) -> SpectatorInitial {
+    let local_player_name = LOCAL_PLAYER_NAME.to_string();
     let remote_player_name = battle_session.remote_player_name().clone();
     let (p1_name, p2_name) = if battle_session.host() {
         (local_player_name, remote_player_name)

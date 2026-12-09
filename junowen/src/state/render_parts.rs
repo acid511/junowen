@@ -5,15 +5,20 @@ use junowen_lib::{
     structs::{others::RenderingText, settings::GameSettings},
 };
 
+fn format_player_name(th19: &Th19, side: usize, name: &str) -> String {
+    let counts = th19.c3c4_counts(side);
+    format!("{} C3:{} C4:{}", name, counts.c3, counts.c4)
+}
+
 pub fn render_names(th19: &Th19, text_renderer: &c_void, p1_name: &str, p2_name: &str) {
     let mut text = RenderingText::default();
-    text.set_text(p1_name.as_bytes());
+    text.set_text(format_player_name(th19, 0, p1_name).as_bytes());
     text.set_x(16, th19.window_inner());
     text.set_y(4, th19.window_inner());
     text.color = 0xffff8080;
     th19.render_text(text_renderer, &text);
 
-    text.set_text(p2_name.as_bytes());
+    text.set_text(format_player_name(th19, 1, p2_name).as_bytes());
     text.set_x(1264, th19.window_inner());
     text.color = 0xff8080ff;
     text.horizontal_align = 2;

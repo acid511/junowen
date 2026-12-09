@@ -24,6 +24,8 @@ use super::prepare::Prepare;
 
 use {battle_game::BattleGame, battle_select::BattleSelect, spectator_host::SpectatorHostState};
 
+pub(crate) const LOCAL_PLAYER_NAME: &str = "@COUNTER";
+
 pub struct BattleSession {
     props: BattleSessionProps,
     spectator_host_state: SpectatorHostState,
@@ -157,15 +159,9 @@ impl BattleSession {
 
     pub fn on_render_texts(&self, features: &[Features], th19: &Th19, text_renderer: &c_void) {
         let (p1_name, p2_name) = if self.props.host() {
-            (
-                th19.vs_mode().player_name(),
-                self.props.remote_player_name().as_str(),
-            )
+            (LOCAL_PLAYER_NAME, self.props.remote_player_name().as_str())
         } else {
-            (
-                self.props.remote_player_name().as_str(),
-                th19.vs_mode().player_name(),
-            )
+            (self.props.remote_player_name().as_str(), LOCAL_PLAYER_NAME)
         };
 
         let game_settings = 'ret: {
