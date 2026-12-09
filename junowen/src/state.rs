@@ -26,18 +26,21 @@ impl State {
         *self = Self::Session(session);
     }
 
-    fn end_session(&mut self) {
+    fn end_session(&mut self, th19: &mut Th19) {
+        if let Self::Session(session) = self {
+            session.restore_player_name(th19);
+        }
         *self = Self::Standby;
     }
 
     fn abort_session(&mut self, th19: &mut Th19) {
-        self.end_session();
+        self.end_session(th19);
         th19.set_no_wait(false);
     }
 
     pub fn update_state(
         &mut self,
-        th19: &Th19,
+        th19: &mut Th19,
         lobby: &mut Lobby,
     ) -> (bool, Option<&'static MainMenu>) {
         match self {
@@ -52,7 +55,7 @@ impl State {
             }
             Self::Session(session) => {
                 let Some(menu_opt) = session.update_state(th19) else {
-                    self.end_session();
+                    self.end_session(th19);
                     return (true, None);
                 };
                 (false, menu_opt)

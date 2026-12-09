@@ -20,6 +20,7 @@ use super::{LOCAL_PLAYER_NAME, spectator_host::SpectatorHostState, utils::init_r
 fn init_match(th19: &mut Th19, battle_session: &mut BattleSession) -> Result<(), RecvError> {
     trace!("init_match");
     th19.set_no_wait(false);
+    battle_session.save_original_player_name(th19.vs_mode().player_name().to_string());
     th19.vs_mode_mut().set_player_name(LOCAL_PLAYER_NAME);
     reset_cursors(th19);
     if battle_session.host() {

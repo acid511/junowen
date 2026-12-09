@@ -53,6 +53,12 @@ impl BattleSession {
         self.props.match_initial().map(|x| &x.game_settings)
     }
 
+    pub fn restore_player_name(&mut self, th19: &mut Th19) {
+        if let Some(name) = self.props.take_original_player_name() {
+            th19.vs_mode_mut().set_player_name(&name);
+        }
+    }
+
     pub fn change_to_select(&mut self) {
         self.state = BattleSessionStateState::Select(BattleSelect::new());
     }

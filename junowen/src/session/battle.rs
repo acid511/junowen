@@ -21,6 +21,8 @@ pub struct BattleSession {
     delayed_inputs: DelayedInputs,
     #[getset(set = "pub")]
     match_initial: Option<MatchInitial>,
+    /// 対戦中だけ名前にするため、元のプレイヤー名を保存しておく
+    original_player_name: Option<String>,
 }
 
 impl Drop for BattleSession {
@@ -39,11 +41,22 @@ impl BattleSession {
             host,
             delayed_inputs: DelayedInputs::new(hook_outgoing_tx, hook_incoming_rx, host),
             match_initial: None,
+            original_player_name: None,
         }
     }
 
     pub fn match_initial(&self) -> Option<&MatchInitial> {
         self.match_initial.as_ref()
+    }
+
+    pub fn save_original_player_name(&mut self, name: String) {
+        if self.original_player_name.is_none() {
+            self.original_player_name = Some(name);
+        }
+    }
+
+    pub fn take_original_player_name(&mut self) -> Option<String> {
+        self.original_player_name.take()
     }
 
     pub fn delay(&self) -> u8 {

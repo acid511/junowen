@@ -87,4 +87,10 @@ impl Session {
             Self::SpectatorSession(session_state) => session_state.on_round_over(th19),
         }
     }
+
+    pub fn restore_player_name(&mut self, th19: &mut Th19) {
+        if let Self::BattleSession(session_state) = self {
+            session_state.restore_player_name(th19);
+        }
+    }
 }
